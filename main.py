@@ -18,13 +18,22 @@ SOUND LOCK: same rain loop + lantern hum (60Hz, -18dB) in every scene; one warm,
 
 
 def main():
+    text = ENTRY
+    if not 1 <= len(text) <= 1000:
+        raise ValueError("entry length out of bounds: %d chars" % len(text))
+    if not text.strip():
+        raise ValueError("entry is blank")
     out_path = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
     out_dir = os.path.dirname(out_path)
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+        f.write(text)
     os.chmod(out_path, 0o644)
+    with open(out_path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != text:
+        raise ValueError("written entry does not match expected content")
 
 
 if __name__ == "__main__":
